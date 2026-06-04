@@ -8,6 +8,8 @@ import cookieParser from "cookie-parser";
 const handleUserSignupRoute = async (req, res) => {
     try {
         // this is the first time a user is coming to our website 
+
+        console.log(req.body);
         if(!req.body || !req.body.username || !req.body.email || !req.body.password){
             return res.status(400).json({
                 message : "Email and password are required"
@@ -98,12 +100,12 @@ const handleUserLoginRoute = async (req, res) => {
 
         const jwtToken = generateJwtToken(payload);
 
-        res.cookie("token", jwtToken,{
-            httpOnly : true,
-            maxAge : 7*24*60*60*1000,
-            sameSite : "None",
-            secure : false
-        });
+            res.cookie("token", jwtToken, {
+                httpOnly: true,
+                maxAge: 7 * 24 * 60 * 60 * 1000,
+                sameSite: "lax",
+                secure: false
+            });
 
         User.password = undefined;
         
@@ -111,6 +113,7 @@ const handleUserLoginRoute = async (req, res) => {
             message : "user login successFully", 
             user : User
         })
+
     } catch (error) {
         console.log(error);
         return res.status(500).json({
@@ -131,7 +134,39 @@ const handleUserLogout = async (req, res) => {
     }
 }
 
+const handleFetchUserData = async (req, res) => {
+    try {
+        // we need to get the data for the current user 
+
+        
+        
+        const {userId, username} = req.user;
+
+        // get that user from the database and return
+
+        const ExistingUser = await UserModel.findById(userId);
+
+        if(!ExistingUser){
+            return res.status(404).json({
+                msg : "user not found"
+            })
+        }
+
+        return res.status(200).json({
+            msg : "user found",
+            user : ExistingUser
+        })
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            msg : "internal server error"
+        })
+    }
+}
+
 export {handleUserSignupRoute,
     handleUserLoginRoute,
-    handleUserLogout
+    handleUserLogout,
+    handleFetchUserData
 }

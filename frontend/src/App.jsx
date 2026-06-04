@@ -1,17 +1,21 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import React from 'react'
+import { Router, Route, Routes } from 'react-router-dom'
+import Login from './features/auth/pages/Login'
+import HomePage from './HomePage'
+import Signup from './features/auth/pages/Signup'
+import ProtectedRoutes from './features/auth/components/ProtectedRoutes'
 
-function App() {
-  const [count, setCount] = useState(0)
-
+const App = () => {
   return (
-      
-      <div className='h-screen flex flex-col justify-center items-center bg-indigo-200'>
-        <h1>hello world</h1>
-      </div>
+    <Routes>
+      <Route path='/login' element={<Login/>}/>
+      <Route path='/' element={
+        <ProtectedRoutes>
+            <HomePage/>
+        </ProtectedRoutes>
+        }/>
+      <Route path='/signup' element={<Signup/>}/>
+    </Routes>
   )
 }
 
